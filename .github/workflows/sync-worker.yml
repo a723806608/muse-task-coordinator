@@ -1,0 +1,21 @@
+name: Sync worker from upstream
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch upstream worker.js v0.7.79
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/jimu2000/muse-task-coordinator/main/cloudflare-worker/src/worker.js -o src/worker.js
+          grep -q 'const VERSION = "0.7.79"' src/worker.js
+      - name: Commit if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/worker.js
+          git diff --cached --quiet || git commit -m "Sync worker to upstream v0.7.79"
+          git push
